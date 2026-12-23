@@ -1,26 +1,172 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Virtual Room with A-Frame</title>
-  <script src="https://aframe.io/releases/1.8.0/aframe.min.js"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Assignment 05 - Interactive VR Room</title>
+  <script src="https://aframe.io/releases/1.6.0/aframe.min.js"></script>
+  <style>
+    body { margin: 0; font-family: Arial, sans-serif; }
+    #panel {
+      position: fixed; top: 10px; left: 10px; z-index: 99999;
+      background: #172b39; color: white; padding: 12px;
+      border-radius: 10px; max-width: 95%; box-sizing: border-box;
+    }
+    #panel h3 { margin: 0 0 10px; font-size: 16px; }
+    .button-group { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+    button {
+      border: none; border-radius: 5px; padding: 8px 10px;
+      background: #e8dcc8; color: #172b39; font-weight: bold;
+      cursor: pointer; font-size: 12px;
+    }
+    button:hover { background: #ffffff; }
+    #status { font-size: 12px; margin-top: 8px; color: #ffffff; }
+  </style>
 </head>
 <body>
-  <a-scene background="color: #D9E8F0">
-    <a-box position="0 -0.05 -2" width="5" height="0.1" depth="4" color="#D8C2A8"></a-box>
-    <a-box position="0 1.5 -4" width="5" height="3" depth="0.1" color="#87977A"></a-box>
-    <a-box position="-2.5 1.5 -2" width="0.1" height="3" depth="4" color="#C5D0C9"></a-box>
-    <a-box position="2.5 1.5 -2" width="0.1" height="3" depth="4" color="#C5D0C9"></a-box>
-    <a-entity id="chair" position="1 0 -2">
-      <a-box position="0 0.5 0" width="1" height="0.1" depth="1" color="#D94B45"></a-box>
-      <a-box position="0 1 -0.45" width="1" height="1" depth="0.1" color="#D94B45"></a-box>
-      <a-box position="-0.4 0.25 -0.4" width="0.1" height="0.5" depth="0.1" color="#C93F39"></a-box>
-      <a-box position="0.4 0.25 -0.4" width="0.1" height="0.5" depth="0.1" color="#C93F39"></a-box>
-      <a-box position="-0.4 0.25 0.4" width="0.1" height="0.5" depth="0.1" color="#C93F39"></a-box>
-      <a-box position="0.4 0.25 0.4" width="0.1" height="0.5" depth="0.1" color="#C93F39"></a-box>
+  <div id="panel">
+    <h3>INTERACTIVE ROOM DESIGN</h3>
+    <div class="button-group">
+      <button id="redBtn">Red Chair</button>
+      <button id="blueBtn">Blue Chair</button>
+    </div>
+    <div class="button-group">
+      <button id="layoutABtn">Layout A</button>
+      <button id="layoutBBtn">Layout B</button>
+    </div>
+    <div class="button-group">
+      <button id="beigeBtn">Beige Wall</button>
+      <button id="greenBtn">Green Wall</button>
+    </div>
+    <div class="button-group">
+      <button id="resetBtn">Reset</button>
+    </div>
+    <div class="button-group">
+      <button id="enterVRBtn">Enter VR</button>
+      <button id="recenterBtn">Recenter</button>
+      <button id="exitVRBtn">Exit VR</button>
+    </div>
+    <div id="status">Status: Normal View</div>
+  </div>
+
+  <a-scene id="room" vr-mode-ui="enabled: true" renderer="colorManagement: true">
+    <a-sky color="#DDE5E5"></a-sky>
+    <a-plane id="floor" position="0 0 0" rotation="-90 0 0"
+             width="10" height="10" color="#D8C2A8"></a-plane>
+    <a-box id="backWall" position="0 2 -4" width="10" height="4"
+           depth="0.15" color="#87977A"></a-box>
+    <a-box position="-5 2 0" width="0.15" height="4" depth="8"
+           color="#C5D0C9"></a-box>
+    <a-box position="5 2 0" width="0.15" height="4" depth="8"
+           color="#C5D0C9"></a-box>
+
+    <a-entity id="chair" position="0 0 -2">
+      <a-box class="chairColor" position="0 0.65 0" width="1"
+             height="0.18" depth="1" color="#D94B45"></a-box>
+      <a-box class="chairColor" position="0 1.2 -0.42" width="1"
+             height="1" depth="0.16" color="#D94B45"></a-box>
+      <a-cylinder position="-0.38 0.3 -0.38" radius="0.06"
+                  height="0.6" color="#49352B"></a-cylinder>
+      <a-cylinder position="0.38 0.3 -0.38" radius="0.06"
+                  height="0.6" color="#49352B"></a-cylinder>
+      <a-cylinder position="-0.38 0.3 0.38" radius="0.06"
+                  height="0.6" color="#49352B"></a-cylinder>
+      <a-cylinder position="0.38 0.3 0.38" radius="0.06"
+                  height="0.6" color="#49352B"></a-cylinder>
     </a-entity>
-    <a-camera position="0 1.6 0" look-controls wasd-controls="acceleration: 18"></a-camera>
+
+    <a-entity id="camera" position="0 1.6 0" camera
+              look-controls="magicWindowTrackingEnabled: true"
+              wasd-controls></a-entity>
+    <a-light type="ambient" color="#FFFFFF" intensity="0.8"></a-light>
+    <a-light type="directional" position="-2 5 3" intensity="0.7"></a-light>
   </a-scene>
+
+  <script>
+    const scene = document.querySelector("#room");
+    const chair = document.querySelector("#chair");
+    const backWall = document.querySelector("#backWall");
+    const camera = document.querySelector("#camera");
+    const statusText = document.querySelector("#status");
+
+    function changeChairColor(color) {
+      chair.querySelectorAll(".chairColor").forEach(function(part) {
+        part.setAttribute("color", color);
+      });
+      statusText.textContent = "Status: Chair color changed";
+    }
+
+    function layoutA() {
+      chair.setAttribute("position", "-1.5 0 -2");
+      statusText.textContent = "Status: Layout A";
+    }
+
+    function layoutB() {
+      chair.setAttribute("position", "1.5 0 -2");
+      statusText.textContent = "Status: Layout B";
+    }
+
+    function changeWallColor(color) {
+      backWall.setAttribute("color", color);
+      statusText.textContent = "Status: Wall color changed";
+    }
+
+    function resetRoom() {
+      chair.setAttribute("position", "0 0 -2");
+      changeChairColor("#D94B45");
+      backWall.setAttribute("color", "#87977A");
+      statusText.textContent = "Status: Room Reset";
+    }
+
+    document.querySelector("#redBtn").addEventListener("click", function() {
+      changeChairColor("#C62828");
+    });
+    document.querySelector("#blueBtn").addEventListener("click", function() {
+      changeChairColor("#1565C0");
+    });
+    document.querySelector("#layoutABtn").addEventListener("click", layoutA);
+    document.querySelector("#layoutBBtn").addEventListener("click", layoutB);
+    document.querySelector("#beigeBtn").addEventListener("click", function() {
+      changeWallColor("#E8DCC8");
+    });
+    document.querySelector("#greenBtn").addEventListener("click", function() {
+      changeWallColor("#A8BBA2");
+    });
+    document.querySelector("#resetBtn").addEventListener("click", resetRoom);
+
+    document.querySelector("#enterVRBtn").addEventListener("click", async function() {
+      try {
+        await scene.enterVR();
+        statusText.textContent = "Status: VR Mode";
+      } catch (error) {
+        statusText.textContent = "VR is not supported by this browser or device.";
+      }
+    });
+
+    document.querySelector("#recenterBtn").addEventListener("click", function() {
+      const controls = camera.components["look-controls"];
+      if (controls && controls.yawObject && controls.pitchObject) {
+        controls.yawObject.rotation.set(0, 0, 0);
+        controls.pitchObject.rotation.set(0, 0, 0);
+      }
+      statusText.textContent = "Status: Camera Recentered";
+    });
+
+    document.querySelector("#exitVRBtn").addEventListener("click", async function() {
+      try {
+        if (scene.is("vr-mode")) await scene.exitVR();
+        statusText.textContent = "Status: Normal View";
+      } catch (error) {
+        statusText.textContent = "Could not exit VR mode.";
+      }
+    });
+
+    scene.addEventListener("enter-vr", function() {
+      statusText.textContent = "Status: VR Mode";
+    });
+    scene.addEventListener("exit-vr", function() {
+      statusText.textContent = "Status: Normal View";
+    });
+  </script>
 </body>
 </html>
